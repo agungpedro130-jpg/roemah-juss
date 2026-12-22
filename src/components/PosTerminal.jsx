@@ -9,7 +9,6 @@ import {
   AlertTriangle,
   ShoppingCart,
   RotateCcw,
-  Sparkles,
 } from 'lucide-react'
 import { CATEGORIES } from '../data/seedData'
 import { store, useStore } from '../services/store'
@@ -155,11 +154,10 @@ export function PosTerminal({ staffName }) {
                   onClick={() => setSelectedCategory(tab)}
                   className={`shrink-0 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#F97316] text-white shadow-xs'
-                      : 'bg-slate-100 text-[#64748B] hover:bg-orange-50 hover:text-[#EA580C]'
+                      ? 'bg-[#14532D] text-white shadow-xs'
+                      : 'bg-slate-100 text-[#64748B] hover:bg-emerald-50 hover:text-[#14532D]'
                   }`}
                 >
-                  {tab === 'Best Seller' && <Sparkles className="w-3 h-3" />}
                   {tab}
                 </button>
               )
@@ -187,13 +185,13 @@ export function PosTerminal({ staffName }) {
                     : 'border-slate-100 hover:border-orange-300 hover:shadow-md hover:-translate-y-0.5 cursor-pointer'
                 }`}
               >
-                <div className="relative aspect-[4/3] w-full overflow-hidden">
+                <div className="relative aspect-square w-full overflow-hidden border-b border-slate-100">
                   <JuiceImage
                     src={product.image}
                     alt={product.name}
-                    fallbackGradient={product.fallbackGradient}
+                    fit="contain"
                     className="w-full h-full"
-                    imgClassName={disabled ? '' : 'group-hover:scale-105'}
+                    imgClassName={disabled ? '' : 'group-hover:scale-[1.03]'}
                   />
                   {disabled && (
                     <div className="absolute inset-0 bg-slate-900/50 flex items-center justify-center">

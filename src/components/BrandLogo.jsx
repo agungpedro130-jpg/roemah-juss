@@ -11,7 +11,7 @@ export function BrandLogo({ size = 40, showWordmark = true, subtitle = '' }) {
       >
         {!imgFailed ? (
           <img
-            src="/logo.png"
+            src={import.meta.env.BASE_URL + 'logo.png'}
             alt="Logo Roemah Juss"
             className="w-full h-full object-contain p-0.5"
             onError={() => setImgFailed(true)}
@@ -32,9 +32,9 @@ export function BrandLogo({ size = 40, showWordmark = true, subtitle = '' }) {
       </div>
       {showWordmark && (
         <div className="leading-tight">
-          <div className="font-extrabold tracking-tight text-[#18181B] text-lg flex items-center gap-1">
+          <div className="font-extrabold tracking-tight text-[#18181B] text-base sm:text-lg flex items-center gap-1">
             <span>Roemah</span>
-            <span className="text-[#F97316]">Juss</span>
+            <span className="text-[#14532D]">Jus</span>
           </div>
           {subtitle && (
             <p className="text-[11px] font-medium text-[#64748B] -mt-0.5">{subtitle}</p>

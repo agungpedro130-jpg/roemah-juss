@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { INITIAL_PRODUCTS, STAFF_ACCOUNTS, createInitialOrders } from '../data/seedData'
+import { INITIAL_PRODUCTS, SEED_VERSION, STAFF_ACCOUNTS, createInitialOrders } from '../data/seedData'
 
 const KEYS = {
-  PRODUCTS: 'roemah_juss_products_v1',
-  ORDERS: 'roemah_juss_orders_v1',
+  PRODUCTS: 'roemah_juss_products_v2',
+  ORDERS: 'roemah_juss_orders_v2',
   AUTH: 'roemah_juss_auth_v1',
-  CART: 'roemah_juss_cart_v1',
+  CART: 'roemah_juss_cart_v2',
+  SEED_VERSION: 'roemah_juss_seed_version',
 }
 
 const listeners = new Set()
@@ -39,10 +40,76 @@ function safeWrite(key, value) {
   }
 }
 
-function ensureInitialized() {
-  if (!localStorage.getItem(KEYS.PRODUCTS)) {
+function syncSeedProducts() {
+  const storedRaw = localStorage.getItem(KEYS.PRODUCTS)
+  if (!storedRaw) {
     localStorage.setItem(KEYS.PRODUCTS, JSON.stringify(INITIAL_PRODUCTS))
+    localStorage.setItem(KEYS.SEED_VERSION, SEED_VERSION)
+    return
   }
+
+  const storedProducts = safeRead(KEYS.PRODUCTS, null)
+  if (!Array.isArray(storedProducts) || storedProducts.length === 0) {
+    localStorage.setItem(KEYS.PRODUCTS, JSON.stringify(INITIAL_PRODUCTS))
+    localStorage.setItem(KEYS.SEED_VERSION, SEED_VERSION)
+    return
+  }
+
+  const savedVersion = localStorage.getItem(KEYS.SEED_VERSION)
+  const hasLegacyPath = storedProducts.some(
+    (p) => typeof p?.image === 'string' && p.image.startsWith('assets/menu/')
+  )
+
+  // Jika versi seed belum sama atau masih ada path lama (assets/menu/...), sinkronkan otomatis
+  // tanpa menghapus menu kustom Admin maupun statistik totalSold.
+  if (savedVersion !== SEED_VERSION || hasLegacyPath) {
+    const seedById = new Map(INITIAL_PRODUCTS.map((p) => [p.id, p]))
+    const storedById = new Map(storedProducts.map((p) => [p.id, p]))
+
+    // Susun mengikuti urutan terbaru seedData agar foto asli mitra langsung tampil di atas
+    const mergedSeed = INITIAL_PRODUCTS.map((seedItem) => {
+      const existing = storedById.get(seedItem.id)
+      if (!existing) return seedItem
+      return {
+        ...existing,
+        ...seedItem,
+        // Pertahankan statistik penjualan & status ketersediaan yang sudah berjalan di toko
+        totalSold: Number(existing.totalSold) || 0,
+        isAvailable: existing.isAvailable ?? seedItem.isAvailable,
+      }
+    })
+
+    // Pertahankan hanya menu tambahan yang dibuat Admin secara manual (ID diawali 'prod-')
+    // agar item seed lama yang sudah dihapus (seperti Smoothies) tidak tertinggal di cache.
+    const customAdminProducts = storedProducts.filter(
+      (p) => p && typeof p.id === 'string' && p.id.startsWith('prod-') && !seedById.has(p.id)
+    )
+    const nextProducts = [...mergedSeed, ...customAdminProducts]
+
+    localStorage.setItem(KEYS.PRODUCTS, JSON.stringify(nextProducts))
+    localStorage.setItem(KEYS.SEED_VERSION, SEED_VERSION)
+
+    // Ikut sinkronkan path gambar pada item keranjang agar foto baru langsung muncul tanpa clear cache
+    const storedCart = safeRead(KEYS.CART, null)
+    if (Array.isArray(storedCart) && storedCart.length > 0) {
+      const nextById = new Map(nextProducts.map((p) => [p.id, p]))
+      const syncedCart = storedCart.map((item) => {
+        const match = nextById.get(item.productId)
+        if (!match) return item
+        return {
+          ...item,
+          image: match.image,
+          name: match.name,
+          price: match.price,
+        }
+      })
+      localStorage.setItem(KEYS.CART, JSON.stringify(syncedCart))
+    }
+  }
+}
+
+function ensureInitialized() {
+  syncSeedProducts()
   if (!localStorage.getItem(KEYS.ORDERS)) {
     localStorage.setItem(KEYS.ORDERS, JSON.stringify(createInitialOrders()))
   }

@@ -11,7 +11,6 @@ import {
   Clock,
   Phone,
   User,
-  Sparkles,
   Trash2,
 } from 'lucide-react'
 import { PICKUP_TIME_OPTIONS } from '../data/seedData'
@@ -64,6 +63,7 @@ export function CheckoutModal({ isOpen, onClose, cart, onCompleteOrder }) {
   if (!isOpen) return null
 
   const totalAmount = cart.reduce((sum, item) => sum + item.price * item.qty, 0)
+  const totalCups = cart.reduce((sum, item) => sum + item.qty, 0)
 
   const handleFileSelected = async (file) => {
     if (!file) return
@@ -85,7 +85,7 @@ export function CheckoutModal({ isOpen, onClose, cart, onCompleteOrder }) {
     const sampleUrl = generateSampleTransferProof({
       bank: 'QRIS Mobile Banking',
       amount: totalAmount,
-      sender: customerName.trim() || 'Pelanggan Roemah Juss',
+      sender: customerName.trim() || 'Pelanggan Roemah Jus',
       refCode: `DEMO-${Date.now().toString().slice(-6)}`,
       timeStr: 'Baru saja • Hari ini',
     })
@@ -138,28 +138,44 @@ export function CheckoutModal({ isOpen, onClose, cart, onCompleteOrder }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-3 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-stone-900/55 backdrop-blur-[2px] sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget && !confirmedOrder) handleCloseAll()
       }}
     >
-      <div className="animate-fade-scale bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-100 overflow-hidden max-h-[94vh] flex flex-col">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="animate-slide-up-sheet sm:animate-fade-scale bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-2xl shadow-2xl border border-stone-200/80 overflow-hidden max-h-[92dvh] flex flex-col"
+      >
+        {/* Mobile bottom-sheet handle */}
+        <div className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0">
+          <span className="w-10 h-1 rounded-full bg-stone-300" aria-hidden="true" />
+        </div>
+
         {confirmedOrder ? (
           /* Order Confirmation Card */
-          <div className="p-6 sm:p-8 overflow-y-auto space-y-6">
+          <div
+            className="px-4 sm:px-8 pt-3 sm:pt-8 overflow-y-auto space-y-5"
+            style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
+          >
             <div className="text-center space-y-2">
-              <div className="w-16 h-16 rounded-full bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center mx-auto">
-                <CheckCircle2 className="w-9 h-9" />
+              <div className="w-14 h-14 rounded-full bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center mx-auto">
+                <CheckCircle2 className="w-8 h-8" />
               </div>
-              <h3 className="text-2xl font-extrabold text-[#18181B]">Pesanan Berhasil Dikirim!</h3>
-              <p className="text-sm text-[#64748B] max-w-md mx-auto">
-                Bukti pembayaranmu telah diteruskan ke kasir Roemah Juss. Simpan kode pesanan di bawah ini untuk memantau status pembuatan jus.
+              <h3 className="text-xl sm:text-2xl font-extrabold text-[#18181B]">
+                Pesanan Berhasil Dikirim
+              </h3>
+              <p className="text-sm text-stone-600 max-w-md mx-auto leading-relaxed">
+                Bukti pembayaranmu sudah masuk ke kasir Roemah Jus. Simpan kode pesanan ini untuk memantau statusnya.
               </p>
             </div>
 
-            <div className="rounded-2xl bg-[#FFF7ED] border border-orange-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="rounded-2xl bg-[#FFF7ED] border border-orange-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold text-[#64748B] uppercase tracking-wider">Kode Pesanan Anda</p>
+                <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider">
+                  Kode Pesanan
+                </p>
                 <p className="font-mono text-2xl sm:text-3xl font-extrabold text-[#EA580C] tracking-wide mt-1">
                   {confirmedOrder.id}
                 </p>
@@ -170,7 +186,7 @@ export function CheckoutModal({ isOpen, onClose, cart, onCompleteOrder }) {
               <button
                 type="button"
                 onClick={handleCopyOrderCode}
-                className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm transition-colors cursor-pointer ${
+                className={`min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm transition-colors cursor-pointer ${
                   copiedCode
                     ? 'bg-[#16A34A] text-white'
                     : 'bg-white hover:bg-orange-100 text-[#EA580C] border border-orange-200'
@@ -181,33 +197,41 @@ export function CheckoutModal({ isOpen, onClose, cart, onCompleteOrder }) {
               </button>
             </div>
 
-            <div className="rounded-2xl border border-slate-100 bg-[#FFFBF7] p-4 space-y-3">
-              <div className="flex flex-wrap justify-between gap-2 text-xs text-[#64748B] pb-2 border-b border-slate-200/70">
-                <span>Pemesan: <strong className="text-[#18181B]">{confirmedOrder.customerName}</strong></span>
-                <span>Estimasi Ambil: <strong className="text-[#18181B]">{confirmedOrder.pickupTime}</strong></span>
+            <div className="rounded-2xl border border-stone-200/80 bg-[#FAFAF7] p-4 space-y-3">
+              <div className="flex flex-wrap justify-between gap-2 text-xs text-stone-500 pb-2 border-b border-stone-200/70">
+                <span>
+                  Pemesan: <strong className="text-[#18181B]">{confirmedOrder.customerName}</strong>
+                </span>
+                <span>
+                  Ambil: <strong className="text-[#18181B]">{confirmedOrder.pickupTime}</strong>
+                </span>
               </div>
               <div className="space-y-2">
                 {confirmedOrder.items.map((item, idx) => (
-                  <div key={idx} className="flex justify-between text-sm">
-                    <div>
-                      <span className="font-bold text-[#18181B]">{item.qty}x {item.name}</span>
-                      <p className="text-xs text-[#64748B]">{item.sugarLevel} • {item.iceLevel}</p>
+                  <div key={idx} className="flex justify-between gap-2 text-sm">
+                    <div className="min-w-0">
+                      <span className="font-bold text-[#18181B]">
+                        {item.qty}x {item.name}
+                      </span>
+                      <p className="text-xs text-stone-500">
+                        {item.sugarLevel} • {item.iceLevel}
+                      </p>
                     </div>
-                    <span className="font-bold text-[#18181B] tabular-nums">
+                    <span className="font-bold text-[#18181B] tabular-nums shrink-0">
                       {formatRupiah(item.price * item.qty)}
                     </span>
                   </div>
                 ))}
               </div>
-              <div className="flex justify-between items-center pt-2 border-t border-slate-200/70">
+              <div className="flex justify-between items-center pt-2 border-t border-stone-200/70">
                 <span className="font-bold text-sm text-[#18181B]">Total Dibayar</span>
-                <span className="font-extrabold text-lg text-[#16A34A] tabular-nums">
+                <span className="font-extrabold text-lg text-[#14532D] tabular-nums">
                   {formatRupiah(confirmedOrder.totalAmount)}
                 </span>
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex flex-col sm:flex-row gap-2.5">
               <button
                 type="button"
                 onClick={() => {
@@ -215,7 +239,7 @@ export function CheckoutModal({ isOpen, onClose, cart, onCompleteOrder }) {
                   handleCloseAll()
                   navigate(`/lacak?kode=${encodeURIComponent(code)}`)
                 }}
-                className="flex-1 py-3.5 px-5 rounded-xl bg-[#F97316] hover:bg-[#EA580C] text-white font-bold text-sm shadow-md shadow-orange-500/20 inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="flex-1 min-h-[48px] py-3 px-5 rounded-xl bg-[#F97316] hover:bg-[#EA580C] text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <span>Lacak Status Pesanan</span>
                 <ArrowRight className="w-4 h-4" />
@@ -223,31 +247,39 @@ export function CheckoutModal({ isOpen, onClose, cart, onCompleteOrder }) {
               <button
                 type="button"
                 onClick={handleCloseAll}
-                className="py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#18181B] font-bold text-sm transition-colors cursor-pointer"
+                className="min-h-[48px] py-3 px-5 rounded-xl bg-stone-100 hover:bg-stone-200 text-[#18181B] font-bold text-sm transition-colors cursor-pointer"
               >
                 Kembali ke Menu
               </button>
             </div>
           </div>
         ) : (
-          /* Checkout Form */
+          /* Checkout Form with sticky header & footer */
           <>
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-              <div>
-                <h2 className="font-extrabold text-lg text-[#18181B]">Checkout Self-Order Pick-Up</h2>
-                <p className="text-xs text-[#64748B]">Lengkapi data & unggah bukti pembayaran agar langsung diproses</p>
+            <div className="px-4 sm:px-5 pt-2 sm:pt-4 pb-3.5 border-b border-stone-100 flex items-center justify-between gap-2 shrink-0">
+              <div className="min-w-0">
+                <h2 className="font-extrabold text-base sm:text-lg text-[#18181B] truncate">
+                  Checkout Pick-Up
+                </h2>
+                <p className="text-xs text-stone-500">
+                  Isi data dan unggah bukti pembayaran QRIS / Transfer
+                </p>
               </div>
               <button
                 type="button"
                 onClick={handleCloseAll}
-                className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="min-w-[44px] min-h-[44px] -mr-1.5 rounded-xl text-stone-400 hover:text-stone-800 hover:bg-stone-100 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
                 aria-label="Tutup checkout"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-5 overflow-y-auto space-y-5">
+            <form
+              id="checkout-form"
+              onSubmit={handleSubmit}
+              className="px-4 sm:px-5 py-4 overflow-y-auto space-y-5 flex-1"
+            >
               {/* Customer info */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
@@ -255,14 +287,14 @@ export function CheckoutModal({ isOpen, onClose, cart, onCompleteOrder }) {
                     Nama Pemesan <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <User className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="text"
                       required
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
                       placeholder="Nama lengkap Anda"
-                      className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#F97316] focus:ring-2 focus:ring-orange-100 outline-none text-sm"
+                      className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 rounded-xl border border-stone-200 focus:border-[#16A34A] focus:ring-2 focus:ring-emerald-100 outline-none text-sm"
                     />
                   </div>
                 </div>
@@ -272,14 +304,14 @@ export function CheckoutModal({ isOpen, onClose, cart, onCompleteOrder }) {
                     Nomor WhatsApp <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Phone className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="tel"
                       required
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
                       placeholder="0812xxxxxxxx"
-                      className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#F97316] focus:ring-2 focus:ring-orange-100 outline-none text-sm tabular-nums"
+                      className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 rounded-xl border border-stone-200 focus:border-[#16A34A] focus:ring-2 focus:ring-emerald-100 outline-none text-sm tabular-nums"
                     />
                   </div>
                 </div>
@@ -289,7 +321,7 @@ export function CheckoutModal({ isOpen, onClose, cart, onCompleteOrder }) {
               <div>
                 <label className="flex items-center gap-1.5 text-xs font-bold text-[#18181B] mb-2">
                   <Clock className="w-3.5 h-3.5 text-[#F97316]" />
-                  Estimasi Jam Pengambilan (Pick-Up)
+                  Estimasi Jam Pengambilan
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {PICKUP_TIME_OPTIONS.map((slot) => {
@@ -299,10 +331,10 @@ export function CheckoutModal({ isOpen, onClose, cart, onCompleteOrder }) {
                         key={slot}
                         type="button"
                         onClick={() => setPickupTime(slot)}
-                        className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
+                        className={`min-h-[44px] px-3.5 py-2 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                           active
-                            ? 'bg-[#F97316] text-white border-[#F97316] shadow-xs'
-                            : 'bg-white border-slate-200 text-[#64748B] hover:border-orange-300'
+                            ? 'bg-[#14532D] text-white border-[#14532D]'
+                            : 'bg-white border-stone-200 text-stone-600 hover:border-[#16A34A]/50'
                         }`}
                       >
                         {slot}
@@ -324,10 +356,9 @@ export function CheckoutModal({ isOpen, onClose, cart, onCompleteOrder }) {
                   <button
                     type="button"
                     onClick={handleUseDemoProof}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#EA580C] hover:text-orange-700 bg-orange-50 hover:bg-orange-100 px-2.5 py-1 rounded-full transition-colors cursor-pointer"
+                    className="min-h-[36px] inline-flex items-center gap-1 text-[11px] font-semibold text-[#C2410C] hover:text-orange-800 bg-orange-50 hover:bg-orange-100 px-3 py-1 rounded-full transition-colors cursor-pointer"
                   >
-                    <Sparkles className="w-3 h-3" />
-                    Pakai Contoh Bukti Transfer (Demo)
+                    Pakai Contoh Bukti (Demo)
                   </button>
                 </div>
 
@@ -352,20 +383,20 @@ export function CheckoutModal({ isOpen, onClose, cart, onCompleteOrder }) {
                       handleFileSelected(e.dataTransfer.files?.[0])
                     }}
                     onClick={() => fileInputRef.current?.click()}
-                    className={`rounded-2xl border-2 border-dashed p-6 text-center transition-colors cursor-pointer ${
+                    className={`rounded-2xl border-2 border-dashed p-5 text-center transition-colors cursor-pointer ${
                       isDragging
-                        ? 'border-[#F97316] bg-[#FFF7ED]'
-                        : 'border-slate-200 hover:border-[#F97316]/70 bg-slate-50/70'
+                        ? 'border-[#16A34A] bg-[#F0FDF4]'
+                        : 'border-stone-200 hover:border-[#16A34A]/70 bg-[#FAFAF7]'
                     }`}
                   >
-                    <div className="w-12 h-12 rounded-2xl bg-white shadow-xs border border-slate-100 text-[#F97316] flex items-center justify-center mx-auto mb-3">
-                      <Upload className="w-6 h-6" />
+                    <div className="w-11 h-11 rounded-2xl bg-white border border-stone-200 text-[#14532D] flex items-center justify-center mx-auto mb-2.5">
+                      <Upload className="w-5 h-5" />
                     </div>
                     <p className="text-sm font-bold text-[#18181B]">
-                      Klik untuk pilih foto atau seret bukti transfer ke sini
+                      Pilih foto bukti transfer / QRIS
                     </p>
-                    <p className="text-xs text-[#64748B] mt-1">
-                      Format JPG, PNG, atau Screenshot m-Banking / e-Wallet
+                    <p className="text-xs text-stone-500 mt-1">
+                      Format JPG, PNG, atau screenshot m-Banking / e-Wallet
                     </p>
                   </div>
                 ) : (
@@ -373,19 +404,19 @@ export function CheckoutModal({ isOpen, onClose, cart, onCompleteOrder }) {
                     <img
                       src={proofUrl}
                       alt="Preview bukti pembayaran"
-                      className="w-28 h-36 object-cover rounded-xl border border-white shadow-sm bg-white shrink-0"
+                      className="w-24 h-32 object-cover rounded-xl border border-white shadow-sm bg-white shrink-0"
                     />
                     <div className="flex-1 min-w-0 text-center sm:text-left">
-                      <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#16A34A]">
+                      <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#14532D]">
                         <ImageIcon className="w-4 h-4" />
-                        Bukti Pembayaran Siap Dikirim
+                        Bukti siap dikirim
                       </div>
-                      <p className="text-xs text-[#64748B] truncate mt-1">{proofName}</p>
+                      <p className="text-xs text-stone-600 truncate mt-1">{proofName}</p>
                       <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-3">
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
-                          className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-[#18181B] cursor-pointer"
+                          className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-stone-200 hover:bg-stone-50 text-xs font-semibold text-[#18181B] cursor-pointer"
                         >
                           Ganti Foto
                         </button>
@@ -395,7 +426,7 @@ export function CheckoutModal({ isOpen, onClose, cart, onCompleteOrder }) {
                             setProofUrl('')
                             setProofName('')
                           }}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-red-200 hover:bg-red-50 text-xs font-semibold text-red-600 cursor-pointer"
+                          className="min-h-[44px] inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-white border border-red-200 hover:bg-red-50 text-xs font-semibold text-red-600 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           Hapus
@@ -411,24 +442,30 @@ export function CheckoutModal({ isOpen, onClose, cart, onCompleteOrder }) {
                   {error}
                 </div>
               )}
-
-              {/* Submit footer */}
-              <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs text-[#64748B]">Total Pembayaran ({cart.reduce((s, i) => s + i.qty, 0)} cup)</p>
-                  <p className="text-xl font-extrabold text-[#18181B] tabular-nums">
-                    {formatRupiah(totalAmount)}
-                  </p>
-                </div>
-                <button
-                  type="submit"
-                  className="py-3.5 px-6 rounded-xl bg-[#16A34A] hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                >
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Konfirmasi & Kirim Pesanan</span>
-                </button>
-              </div>
             </form>
+
+            {/* Sticky Submit Footer */}
+            <div
+              className="shrink-0 border-t border-stone-200/80 bg-white px-4 sm:px-5 pt-3 flex items-center justify-between gap-3"
+              style={{ paddingBottom: 'max(0.875rem, env(safe-area-inset-bottom))' }}
+            >
+              <div className="min-w-0">
+                <p className="text-[11px] text-stone-500 tabular-nums">
+                  Total ({totalCups} cup)
+                </p>
+                <p className="text-base sm:text-xl font-extrabold text-[#18181B] tabular-nums truncate">
+                  {formatRupiah(totalAmount)}
+                </p>
+              </div>
+              <button
+                type="submit"
+                form="checkout-form"
+                className="min-h-[48px] py-3 px-4 sm:px-6 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors active:scale-[0.98] shrink-0 cursor-pointer"
+              >
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>Konfirmasi Pesanan</span>
+              </button>
+            </div>
           </>
         )}
       </div>

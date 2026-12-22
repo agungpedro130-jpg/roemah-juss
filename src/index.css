@@ -9,19 +9,34 @@
   --color-brand-600: #EA580C;
   --color-fresh-50: #F0FDF4;
   --color-fresh-600: #16A34A;
-  --color-surface: #FFFBF7;
+  --color-forest-900: #14532D;
+  --color-surface: #FAFAF7;
 }
 
 @layer base {
+  html {
+    overflow-x: clip;
+    scroll-behavior: smooth;
+  }
   body {
     font-family: var(--font-sans);
-    background-color: #FFFBF7;
+    background-color: #FAFAF7;
+    overflow-x: clip;
     color: #18181B;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Custom subtle scrollbars */
@@ -52,10 +67,21 @@
   }
 }
 
+@keyframes slideUpSheet {
+  from {
+    transform: translateY(100%);
+    opacity: 0.9;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
 @keyframes fadeInScale {
   from {
     opacity: 0;
-    transform: scale(0.96) translateY(6px);
+    transform: scale(0.97) translateY(6px);
   }
   to {
     opacity: 1;
@@ -75,7 +101,11 @@
 }
 
 .animate-slide-in-right {
-  animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: slideInRight 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-slide-up-sheet {
+  animation: slideUpSheet 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-fade-scale {
@@ -83,7 +113,7 @@
 }
 
 .animate-toast-in {
-  animation: toastIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: toastIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Print Styles for Receipt & Financial Report PDF */
@@ -106,4 +136,8 @@
     width: 100% !important;
     max-width: 100% !important;
   }
+}
+
+@media (pointer: coarse) {
+  button { min-height: 44px; min-width: 44px; }
 }
